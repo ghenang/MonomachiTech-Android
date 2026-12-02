@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#4F1271" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Monomachi Tech" />
+  <title>MONOMACHI TECH — Computer Shop Billing System</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            jp: ['"Noto Serif JP"', 'serif'],
+          },
+          colors: {
+            purple: {
+              50: '#F4F1F7',
+              100: '#E5DFEC',
+              200: '#C8C6D7',
+              300: '#BFACC8',
+              400: '#A58EB5',
+              500: '#8E62A3',
+              600: '#783F8E',
+              700: '#642980',
+              800: '#4F1271',
+              900: '#4A4063',
+              950: '#2E2640',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .bg-asanoha {
+      background-color: #F4F1F7;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cg fill='none' stroke='%234A4063' stroke-opacity='0.10' stroke-width='1'%3E%3Cpath d='M30 0L60 17.32v34.64L30 69.28 0 51.96V17.32L30 0zm0 104L60 86.68V52.04L30 34.72 0 52.04v34.64L30 104z'/%3E%3Cpath d='M30 0v69.28M0 17.32l60 34.64M60 17.32L0 51.96M30 34.72V104M0 52.04l60 34.64M60 52.04L0 86.68'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .bg-seigaiha {
+      background: linear-gradient(135deg, #4A4063 0%, #4F1271 55%, #783F8E 100%);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23BFACC8' stroke-opacity='0.18' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='36'/%3E%3Ccircle cx='40' cy='40' r='28'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Ccircle cx='0' cy='40' r='36'/%3E%3Ccircle cx='0' cy='40' r='28'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='0' cy='40' r='12'/%3E%3Ccircle cx='80' cy='40' r='36'/%3E%3Ccircle cx='80' cy='40' r='28'/%3E%3Ccircle cx='80' cy='40' r='20'/%3E%3Ccircle cx='80' cy='40' r='12'/%3E%3Ccircle cx='20' cy='20' r='36'/%3E%3Ccircle cx='20' cy='20' r='28'/%3E%3Ccircle cx='20' cy='20' r='20'/%3E%3Ccircle cx='20' cy='20' r='12'/%3E%3Ccircle cx='60' cy='20' r='36'/%3E%3Ccircle cx='60' cy='20' r='28'/%3E%3Ccircle cx='60' cy='20' r='20'/%3E%3Ccircle cx='60' cy='20' r='12'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #4A4063 0%, #4F1271 55%, #783F8E 100%);
+    }
+
+    .hanko-seal {
+      border: 2.5px solid #4F1271;
+      box-shadow: inset 0 0 0 1.5px #FFFFFF, inset 0 0 0 3px #783F8E;
+    }
+
+    .mobile-simulator-frame {
+      max-width: 420px;
+      margin: 1rem auto;
+      border: 10px solid #4A4063;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 60px -15px rgba(74, 64, 99, 0.45);
+      overflow: hidden;
+      min-height: 780px;
+      background: #F4F1F7;
+    }
+
+    @keyframes jumpDot {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.45;
+      }
+      30% {
+        transform: translateY(-8px);
+        opacity: 1;
+      }
+    }
+    .jumping-dot {
+      display: inline-block;
+      animation: jumpDot 0.9s infinite ease-in-out;
+    }
+    .jumping-dot:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+    .jumping-dot:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+  </style>
+</head>
+<body class="bg-asanoha text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-purple-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToPage('welcome')">
+        <div class="w-9 h-9 rounded-xl bg-seigaiha text-white flex items-center justify-center font-jp font-black text-sm shadow-md border border-purple-300">
+          物町
+        </div>
+        <div>
+          <span class="font-extrabold tracking-tight text-purple-950 text-sm sm:text-base">MONOMACHI TECH</span>
+          <p class="text-[11px] text-purple-600 font-medium leading-none">PSU Lingayen • Computer Shop</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="inline-flex rounded-xl bg-purple-100 p-1 border border-purple-200">
+          <button id="btn-mode-cp" onclick="setDeviceMode('cp')"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-purple-700">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>CP Version</span>
+          </button>
+          <button id="btn-mode-laptop" onclick="setDeviceMode('laptop')"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-700 text-white shadow-sm">
+            <i data-lucide="laptop" class="w-3.5 h-3.5"></i>
+            <span>Laptop Version</span>
+          </button>
+        </div>
+
+        <button onclick="openInstallModal()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-800 hover:bg-purple-900 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Get App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <div id="app-viewport-wrapper" class="flex-1 w-full transition-all duration-300">
+    <main id="app-container" class="w-full h-full min-h-[calc(100vh-64px)] flex flex-col"></main>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="fixed bottom-20 sm:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- BOTTOM-LEFT RECEIPT HISTORY BUTTON -->
+  <button onclick="openReceiptHistory()"
+    class="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-purple-50 text-purple-950 border-2 border-purple-300 shadow-xl font-extrabold text-xs transition active:scale-95">
+    <i data-lucide="history" class="w-4 h-4 text-purple-800"></i>
+    <span>Receipt History</span>
+    <span id="receipt-history-badge" class="px-1.5 py-0.5 rounded-full bg-purple-800 text-white text-[10px] font-black leading-none">0</span>
+  </button>
+
+  <!-- RECEIPT HISTORY DRAWER -->
+  <div id="receipt-history-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeReceiptHistory()" class="fixed inset-0 bg-purple-950/55 backdrop-blur-xs"></div>
+    <aside class="fixed top-0 left-0 bottom-0 w-full max-w-md bg-white border-r-2 border-purple-200 shadow-2xl flex flex-col z-10 overflow-hidden">
+      <div class="bg-seigaiha text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-jp font-black text-base">履歴</div>
+          <div>
+            <h2 class="font-black text-sm sm:text-base">Receipt Order History</h2>
+            <p class="text-[11px] text-purple-200">Saved locally on this device</p>
+          </div>
+        </div>
+        <button onclick="closeReceiptHistory()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="receipt-history-list" class="flex-1 p-4 space-y-3 overflow-y-auto bg-asanoha"></div>
+      <div class="p-3.5 bg-purple-50 border-t border-purple-200 flex items-center justify-between">
+        <button onclick="clearReceiptHistory()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">Clear History</button>
+        <button onclick="closeReceiptHistory()" class="px-4 py-2 rounded-xl bg-purple-800 hover:bg-purple-900 text-white font-extrabold text-xs">Close</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- PROCESSING LOADING SCREEN (UP TO 5 SECONDS, JUMPING DOTS, NO TRAILING DOTS ON TEXT) -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border-2 border-purple-300 shadow-2xl overflow-hidden text-center">
+      <div class="h-3 bg-seigaiha"></div>
+      <div class="p-6 sm:p-8 space-y-4">
+        <div class="mx-auto w-14 h-14 rounded-2xl hanko-seal bg-purple-50 text-purple-800 flex items-center justify-center font-jp font-black text-xl">処理</div>
+        <div>
+          <p id="loading-jp" class="text-[11px] font-jp font-bold tracking-[0.25em] text-purple-600 uppercase">読み込み中</p>
+          <p id="loading-title" class="mt-2 text-sm sm:text-base font-black text-purple-950">Processing</p>
+        </div>
+        <div id="loading-steps" class="hidden text-left bg-purple-50/90 border border-purple-200 rounded-2xl p-4 space-y-2.5 font-mono text-xs"></div>
+        <div class="pt-1 flex items-center justify-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-purple-800 jumping-dot"></span>
+          <span class="w-3 h-3 rounded-full bg-purple-600 jumping-dot"></span>
+          <span class="w-3 h-3 rounded-full bg-purple-400 jumping-dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET / DOWNLOAD APP MODAL -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border-2 border-purple-200 shadow-2xl overflow-hidden">
+      <div class="bg-seigaiha px-6 py-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-jp font-black text-lg border border-white/30">物町</div>
+          <div>
+            <h3 class="font-extrabold text-base">Monomachi Tech App</h3>
+            <p class="text-xs text-purple-200">Install or download for CP & Laptop</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-700">
+        <div id="native-install-box" class="hidden p-3.5 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-purple-950">Install on Device</p>
+            <p class="text-xs text-purple-700">Add directly to your home screen or desktop.</p>
+          </div>
+          <button onclick="triggerNativeInstall()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs">
+            Install
+          </button>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Download the standalone offline app file below and open it anytime on your phone (CP) or laptop browser, or add it to your home screen from your browser menu.
+        </p>
+        <div class="flex gap-2.5">
+          <button onclick="downloadStandaloneApp()"
+            class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs shadow-md transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>Download App (.html)</span>
+          </button>
+          <button onclick="closeInstallModal()"
+            class="px-4 py-3 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-xs">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VAT_RATE = 0.12;
+    const CARD_DISCOUNT_RATE = 0.10;
+    const SHOP_NAME = "MONOMACHI TECH";
+    const SHOP_ADDRESS = "Pangasinan State University (PSU) Lingayen";
+    const SHOP_TEL = "Tel: 0922112026";
+    const RECEIPT_STORAGE_KEY = "monomachi_tech_receipt_history_v1";
+
+    const CATEGORY_META = {
+      "1": { name: "Complete computers", jp: "完成品PC", icon: "monitor-smartphone", desc: "Desktops, laptops, tablets & mini PCs" },
+      "2": { name: "Desktop PC Parts", jp: "PCパーツ", icon: "cpu", desc: "CPUs, GPUs, motherboards, RAM, SSD & PSU" },
+      "3": { name: "Monitor and displays", jp: "モニター", icon: "tv", desc: "Standard, ultrawide, gaming & portable displays" },
+      "4": { name: "Peripherals", jp: "周辺機器", icon: "keyboard", desc: "Keyboards, mice, headsets, chairs & webcams" },
+      "5": { name: "Printers and Office Devices", jp: "プリンター", icon: "printer", desc: "Inkjet, laser, tank printers, scanners & ink" },
+      "6": { name: "Networking and Storage", jp: "通信・記憶", icon: "wifi", desc: "Routers, switches, external drives & memory cards" },
+      "7": { name: "Cables, chargers, and Cleaning", jp: "ケーブル・清掃", icon: "cable", desc: "HDMI, USB, adapters, power strips & cleaning kits" },
+      "8": { name: "Software and Services", jp: "ソフト・修理", icon: "wrench", desc: "Antivirus, Office 365, OS setup & PC build" },
+      "9": { name: "Budget corner", jp: "格安コーナー", icon: "sparkles", desc: "Everyday essentials & stationery under ₱100" },
+      "10": { name: "Budget Computer Accessories", jp: "お買い得周辺", icon: "tag", desc: "Affordable cables, mice, hubs & basic gear" }
+    };
+
+    const PRODUCTS = {
+      "1": {
+        "1": ["Card Reader", 400, ""],
+        "2": ["Basic Office Desktop", 18000, ""],
+        "3": ["Gaming Desktop", 40000, ""],
+        "4": ["All-in-One Desktop", 40000, ""],
+        "5": ["Basic Laptop", 20000, ""],
+        "6": ["Gaming Laptop", 40000, ""],
+        "7": ["Tablet", 8000, ""],
+        "8": ["Mini PC", 10000, ""]
+      },
+      "2": {
+        "1": ["CPU Cooler / Fan", 300],
+        "2": ["CPU / Processor", 3500],
+        "3": ["Graphics Card / GPU", 5000],
+        "4": ["HDD 1TB", 2000],
+        "5": ["HDD 4TB", 5000],
+        "6": ["Liquid Cooler", 2400],
+        "7": ["Motherboard", 3500],
+        "8": ["Optical Drive", 1000],
+        "9": ["PC Case", 1100],
+        "10": ["Power Supply / PSU", 1300],
+        "11": ["RAM 16GB DDR4/DDR5", 3000],
+        "12": ["RAM 8GB DDR4", 1500],
+        "13": ["SSD 256GB", 1500],
+        "14": ["SSD 512GB", 2500],
+        "15": ["Thermal Paste", 150]
+      },
+      "3": {
+        "1": ["Basic Monitor", 3500],
+        "2": ["Curved Ultrawide Monitor", 15000],
+        "3": ["inch Gaming Monitor", 6000],
+        "4": ["Portable Monitor", 5000],
+        "5": ["Projector", 10000],
+        "6": ["Monitor Arm / Stand", 500]
+      },
+      "4": {
+        "1": ["Basic Keyboard", 300],
+        "2": ["Basic Wired Mouse", 150],
+        "3": ["Card Reader", 150],
+        "4": ["Computer Speakers", 500],
+        "5": ["Gamepad / Controller", 700],
+        "6": ["Gaming Chair", 3000],
+        "7": ["Gaming Mouse", 500],
+        "8": ["Headset with Microphone", 400],
+        "9": ["Keyboard and Mouse Combo", 400],
+        "10": ["Mechanical Keyboard", 1000],
+        "11": ["Microphone", 800],
+        "12": ["Mouse Pad", 100],
+        "13": ["USB Hub", 200],
+        "14": ["Webcam", 500],
+        "15": ["Wireless Headphones", 1000]
+      },
+      "5": {
+        "1": ["All-in-One Printer", 8000],
+        "2": ["Basic Inkjet Printer", 3000],
+        "3": ["Ink Cartridge", 300],
+        "4": ["Ink Tank Printer", 7000],
+        "5": ["Label Printer", 2000],
+        "6": ["Laser Printer", 8000],
+        "7": ["Printer Paper", 300],
+        "8": ["Scanner", 4000],
+        "9": ["Shredder", 2000],
+        "10": ["Toner Cartridge", 1500]
+      },
+      "6": {
+        "1": ["Access Point", 2000],
+        "2": ["Ethernet Cable", 1000],
+        "3": ["External Hard Drive", 3000],
+        "4": ["External SSD", 3000],
+        "5": ["Memory Card 128GB", 1200],
+        "6": ["Memory Card 64GB", 700],
+        "7": ["Mesh Wi-Fi System", 4000],
+        "8": ["NAS Drive", 5000],
+        "9": ["Network Switch", 800],
+        "10": ["UPS / AVR", 250],
+        "11": ["USB Flash Drive", 200],
+        "12": ["USB Wi-Fi Adapter", 850],
+        "13": ["Wi-Fi Router", 500]
+      },
+      "7": {
+        "1": ["Cleaning Kit", 100],
+        "2": ["Compressed Air", 150],
+        "3": ["Extension Cord", 450],
+        "4": ["HDMI Cable", 150],
+        "5": ["Laptop Bag", 500],
+        "6": ["Laptop Charger / Adapter", 300],
+        "7": ["Power Strip", 300],
+        "8": ["Screwdriver Toolkit", 200],
+        "9": ["USB Cable", 100],
+        "10": ["VGA / DisplayPort Cable", 200]
+      },
+      "8": {
+        "1": ["Antivirus, 1 Year", 500],
+        "2": ["Cleaning / Maintenance Service", 300],
+        "3": ["Microsoft 365 Personal", 2200],
+        "4": ["Microsoft 365 Family", 3500],
+        "5": ["OS Installation", 300],
+        "6": ["PC Assembly Service", 500],
+        "7": ["Windows License", 1000]
+      },
+      "9": {
+        "1": ["Anti-Dust Plug", 25],
+        "2": ["Ballpen", 10],
+        "3": ["Binder Clip Pack", 25],
+        "4": ["Cable Organizer / Wire Clip", 45],
+        "5": ["Earphone Case", 50],
+        "6": ["Envelope", 10],
+        "7": ["Eraser", 15],
+        "8": ["Glue Stick", 30],
+        "9": ["Long Bond Paper, 10 sheets", 30],
+        "10": ["Memory Card Adapter", 60],
+        "11": ["Phone Charging Cable, short", 80],
+        "12": ["Printer Paper, 20 sheets", 50],
+        "13": ["Phone Stand", 60],
+        "14": ["SIM Adapter", 25],
+        "15": ["Small Screw Set", 40]
+      },
+      "10": {
+        "1": ["Basic Headset", 250],
+        "2": ["Basic Keyboard", 250],
+        "3": ["Basic Power Strip", 300],
+        "4": ["Basic Webcam", 500],
+        "5": ["Basic Wired Mouse", 150],
+        "6": ["Card Reader", 150],
+        "7": ["Cleaning Kit", 100],
+        "8": ["Compressed Air", 150],
+        "9": ["Ethernet Cable", 100],
+        "10": ["Extension Cord", 300],
+        "11": ["HDMI Cable", 150],
+        "12": ["Mouse Pad", 100],
+        "13": ["Small Computer Speaker", 300],
+        "14": ["USB Cable", 100],
+        "15": ["USB Hub, 4 ports", 250]
+      }
+    };
+
+    const state = {
+      page: 'welcome',
+      deviceMode: window.innerWidth < 768 ? 'cp' : 'laptop',
+      selectedCategory: '1',
+      searchQuery: '',
+      quantities: {},
+      cart: {},
+      hasCardDiscount: false,
+      cashInput: '',
+      receiptData: null,
+      receiptCounter: 1,
+      receiptHistory: []
+    };
+
+    function getProductVisual(cat, key, name, isCp) {
+      const sz = isCp ? 'w-11 h-11' : 'w-14 h-14';
+      const cat1Svgs = {
+        "1": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><rect x="10" y="18" width="32" height="28" rx="4" fill="#4A4063"/><rect x="14" y="22" width="18" height="3" rx="1.5" fill="#BFACC8"/><rect x="14" y="28" width="14" height="2.5" rx="1.2" fill="#C8C6D7"/><path d="M42 32h9c3 0 5 2 5 5v9" stroke="#783F8E" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="52" y="45" width="8" height="7" rx="1.5" fill="#4F1271"/></svg>`,
+        "2": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><rect x="10" y="10" width="22" height="44" rx="3" fill="#4A4063"/><circle cx="21" cy="20" r="5" fill="#783F8E"/><circle cx="21" cy="20" r="2" fill="#BFACC8"/><rect x="15" y="44" width="12" height="3" rx="1.5" fill="#BFACC8"/><rect x="36" y="14" width="20" height="26" rx="2.5" fill="#4F1271"/><rect x="39" y="17" width="14" height="17" rx="1" fill="#F4F1F7"/><rect x="43" y="42" width="6" height="4" fill="#783F8E"/><rect x="39" y="46" width="14" height="2.5" rx="1" fill="#4A4063"/></svg>`,
+        "3": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><rect x="14" y="8" width="26" height="46" rx="4" fill="#2E2640"/><rect x="18" y="12" width="18" height="24" rx="2" fill="#4F1271"/><circle cx="27" cy="24" r="5" fill="#BFACC8"/><rect x="18" y="40" width="18" height="3" rx="1.5" fill="#783F8E"/><rect x="18" y="45" width="12" height="2.5" rx="1.2" fill="#C8C6D7"/><rect x="43" y="20" width="13" height="28" rx="2" fill="#4A4063"/><rect x="45" y="23" width="9" height="16" rx="1" fill="#E5DFEC"/></svg>`,
+        "4": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><rect x="10" y="11" width="44" height="30" rx="3" fill="#4A4063"/><rect x="13" y="14" width="38" height="22" rx="1.5" fill="#F4F1F7"/><rect x="17" y="18" width="14" height="10" rx="1" fill="#783F8E"/><rect x="34" y="18" width="13" height="4" rx="1" fill="#4F1271"/><rect x="34" y="24" width="10" height="4" rx="1" fill="#BFACC8"/><rect x="28" y="41" width="8" height="5" fill="#783F8E"/><rect x="20" y="46" width="24" height="3" rx="1.5" fill="#4A4063"/><rect x="12" y="51" width="28" height="4" rx="1.5" fill="#4F1271"/><rect x="44" y="51" width="8" height="4" rx="2" fill="#783F8E"/></svg>`,
+        "5": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><path d="M16 14h32v24H16z" fill="#4A4063"/><rect x="19" y="17" width="26" height="18" rx="1" fill="#E5DFEC"/><path d="M9 38h46l4 9H5l4-9z" fill="#4F1271"/><rect x="23" y="41" width="18" height="2.5" rx="1.2" fill="#BFACC8"/></svg>`,
+        "6": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><path d="M15 13h34v25H15z" fill="#2E2640"/><rect x="18" y="16" width="28" height="19" rx="1" fill="#4F1271"/><polygon points="32,20 37,26 32,31 27,26" fill="#BFACC8"/><path d="M8 38h48l4 9H4l4-9z" fill="#4A4063"/><rect x="12" y="47" width="40" height="2.5" rx="1.2" fill="#783F8E"/></svg>`,
+        "7": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><rect x="12" y="11" width="32" height="42" rx="4" fill="#4A4063"/><rect x="15" y="15" width="26" height="34" rx="2" fill="#E5DFEC"/><circle cx="28" cy="32" r="6" fill="#783F8E"/><path d="M49 16l4 2-9 28-3 4-1-5 9-29z" fill="#4F1271"/></svg>`,
+        "8": `<svg viewBox="0 0 64 64" class="${sz} mx-auto"><rect x="17" y="10" width="30" height="40" rx="5" fill="#E5DFEC" stroke="#4A4063" stroke-width="2.5"/><circle cx="39" cy="40" r="2.5" fill="#4F1271"/><rect x="43" y="20" width="2.5" height="6" rx="1" fill="#783F8E"/><path d="M14 50h36v4H14z" fill="#4A4063"/></svg>`
+      };
+
+      if (cat === "1" && cat1Svgs[key]) {
+        return cat1Svgs[key];
+      }
+
+      const itemSymbols = {
+        "2": { "1": "❄", "2": "◈", "3": "▣", "4": "▤", "5": "▥", "6": "≋", "7": "❖", "8": "◎", "9": "◫", "10": "⚡", "11": "▮", "12": "▯", "13": "⬓", "14": "⬒", "15": "✦" },
+        "3": { "1": "▭", "2": "◠", "3": "◈", "4": "◱", "5": "❖", "6": "⛨" },
+        "4": { "1": "⌨", "2": "◉", "3": "▣", "4": "♪", "5": "✦", "6": "❖", "7": "◈", "8": "♫", "9": "⌘", "10": "❖", "11": "♩", "12": "▢", "13": "❖", "14": "◎", "15": "♪" },
+        "5": { "1": "⎙", "2": "⎙", "3": "◈", "4": "❖", "5": "▤", "6": "⎙", "7": "▭", "8": "◫", "9": "✂", "10": "▣" },
+        "6": { "1": ")))", "2": "⇄", "3": "▤", "4": "◈", "5": "▣", "6": "▯", "7": "❖", "8": "◫", "9": "⇄", "10": "⚡", "11": "▮", "12": "◈", "13": "◉" },
+        "7": { "1": "✦", "2": "≋", "3": "⚡", "4": "⇄", "5": "❖", "6": "⚡", "7": "▮", "8": "❖", "9": "⇄", "10": "⇄" },
+        "8": { "1": "⛨", "2": "✦", "3": "❖", "4": "◈", "5": "▣", "6": "⚙", "7": "❖" },
+        "9": { "1": "◉", "2": "✎", "3": "❖", "4": "◈", "5": "▢", "6": "✉", "7": "▭", "8": "▮", "9": "▤", "10": "▣", "11": "⚡", "12": "▥", "13": "◱", "14": "◈", "15": "✦" },
+        "10": { "1": "♪", "2": "⌨", "3": "⚡", "4": "◎", "5": "◉", "6": "▣", "7": "✦", "8": "≋", "9": "⇄", "10": "⚡", "11": "⇄", "12": "▢", "13": "♪", "14": "⇄", "15": "❖" }
+      };
+
+      const symbolChar = (itemSymbols[cat] && itemSymbols[cat][key]) || "物";
+      return `
+        <div class="${isCp ? 'w-10 h-10 rounded-xl' : 'w-12 h-12 rounded-2xl'} bg-white border border-purple-200 shadow-2xs flex flex-col items-center justify-center text-purple-900 mx-auto">
+          <span class="${isCp ? 'text-base' : 'text-lg'} font-black leading-none text-purple-800">${symbolChar}</span>
+          <span class="text-[7px] font-jp font-bold text-purple-500 leading-none mt-0.5">#${key}</span>
+        </div>
+      `;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, Math.min(ms, 5000)));
+    }
+
+    async function runProcessingScreen({ jp = '処理中', title = 'Processing', steps = [], stepDelay = 1200, endDelay = 2500, maxDurationMs = 5000 }) {
+      const startTime = Date.now();
+      const overlay = document.getElementById('loading-overlay');
+      const jpEl = document.getElementById('loading-jp');
+      const titleEl = document.getElementById('loading-title');
+      const stepsEl = document.getElementById('loading-steps');
+
+      jpEl.textContent = jp;
+      titleEl.textContent = title;
+
+      if (steps.length > 0) {
+        stepsEl.classList.remove('hidden');
+        stepsEl.innerHTML = steps.map((label, idx) => `
+          <div id="loading-step-${idx}" class="flex items-center justify-between gap-2 text-purple-900">
+            <span class="font-bold">${label}</span>
+            <span id="loading-step-status-${idx}" class="text-[11px] font-black text-purple-400"></span>
+          </div>
+        `).join('');
+      } else {
+        stepsEl.classList.add('hidden');
+        stepsEl.innerHTML = '';
+      }
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      try {
+        if (steps.length > 0) {
+          for (let i = 0; i < steps.length; i++) {
+            const elapsed = Date.now() - startTime;
+            const remaining = maxDurationMs - elapsed;
+            if (remaining <= 0) break;
+            await sleep(Math.min(stepDelay, remaining));
+            const badge = document.getElementById(`loading-step-status-${i}`);
+            if (badge) {
+              badge.textContent = 'done';
+              badge.className = 'text-[11px] font-black uppercase tracking-wider text-emerald-700';
+            }
+          }
+          const finalElapsed = Date.now() - startTime;
+          if (finalElapsed < maxDurationMs) {
+            await sleep(Math.min(400, maxDurationMs - finalElapsed));
+          }
+        } else {
+          const remaining = maxDurationMs - (Date.now() - startTime);
+          if (remaining > 0) {
+            await sleep(Math.min(endDelay, remaining));
+          }
+        }
+      } finally {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    function loadReceiptHistory() {
+      try {
+        const raw = localStorage.getItem(RECEIPT_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.receiptHistory = parsed;
+          const maxNum = parsed.reduce((max, r) => Math.max(max, Number(r.number) || 0), 0);
+          state.receiptCounter = maxNum + 1;
+        }
+      } catch (e) {}
+    }
+
+    function persistReceiptHistory() {
+      try {
+        localStorage.setItem(RECEIPT_STORAGE_KEY, JSON.stringify(state.receiptHistory));
+      } catch (e) {}
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('receipt-history-badge');
+      if (badge) badge.textContent = String(state.receiptHistory.length);
+    }
+
+    function openReceiptHistory() {
+      renderReceiptHistoryList();
+      const drawer = document.getElementById('receipt-history-drawer');
+      drawer.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeReceiptHistory() {
+      document.getElementById('receipt-history-drawer').classList.add('hidden');
+    }
+
+    function clearReceiptHistory() {
+      state.receiptHistory = [];
+      state.receiptCounter = 1;
+      persistReceiptHistory();
+      updateHistoryBadge();
+      renderReceiptHistoryList();
+      showToast('Receipt history cleared');
+    }
+
+    function viewHistoryReceipt(index) {
+      const record = state.receiptHistory[index];
+      if (!record) return;
+      state.receiptData = record;
+      closeReceiptHistory();
+      goToPage('receipt');
+    }
+
+    function renderReceiptHistoryList() {
+      const listEl = document.getElementById('receipt-history-list');
+      if (!listEl) return;
+
+      if (state.receiptHistory.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-purple-200 p-6 text-center space-y-2">
+            <p class="font-extrabold text-purple-950 text-sm">No receipts yet</p>
+            <p class="text-xs text-slate-500">Completed orders will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.receiptHistory.map((r, idx) => {
+        const itemCount = r.items.reduce((s, i) => s + i.qty, 0);
+        return `
+          <div class="bg-white rounded-2xl border-2 border-purple-200 p-4 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Receipt #${r.number}</span>
+                <p class="font-mono text-[11px] text-slate-500 mt-1">${r.dateStr} • ${r.timeStr}</p>
+              </div>
+              <div class="text-right">
+                <p class="font-black text-sm text-purple-950">${formatPHP(r.total)}</p>
+                <p class="text-[11px] text-purple-600 font-semibold">${itemCount} item(s)</p>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-600 border-t border-purple-100 pt-2">
+              ${r.items.map(i => `${i.qty}× ${i.name}`).join(', ')}
+            </div>
+            <button onclick="viewHistoryReceipt(${idx})"
+              class="w-full py-2 rounded-xl bg-purple-800 hover:bg-purple-900 text-white font-extrabold text-xs transition">
+              View Receipt
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatPHP(amount) {
+      return '₱' + Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatNum(amount) {
+      return Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getCartItems() {
+      return Object.values(state.cart);
+    }
+
+    function getCartCount() {
+      return getCartItems().reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function getCartSubtotal() {
+      return getCartItems().reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function getTotals() {
+      const subtotal = getCartSubtotal();
+      const discount = state.hasCardDiscount ? subtotal * CARD_DISCOUNT_RATE : 0;
+      const discountedSubtotal = subtotal - discount;
+      const vat = discountedSubtotal * VAT_RATE;
+      const total = discountedSubtotal + vat;
+      return { subtotal, discount, discountedSubtotal, vat, total };
+    }
+
+    function showToast(message, type = 'purple') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-400'
+        : 'bg-purple-900 text-white border-purple-400';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold ${bgClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+
+    function setDeviceMode(mode) {
+      state.deviceMode = mode;
+      const wrapper = document.getElementById('app-viewport-wrapper');
+      const btnCp = document.getElementById('btn-mode-cp');
+      const btnLaptop = document.getElementById('btn-mode-laptop');
+
+      if (mode === 'cp') {
+        btnCp.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-700 text-white shadow-sm';
+        btnLaptop.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-purple-700';
+        wrapper.className = window.innerWidth >= 640 ? 'mobile-simulator-frame transition-all duration-300' : 'flex-1 w-full';
+      } else {
+        btnLaptop.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-700 text-white shadow-sm';
+        btnCp.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-purple-700';
+        wrapper.className = 'flex-1 w-full transition-all duration-300';
+      }
+      render();
+    }
+
+    function goToPage(page) {
+      state.page = page;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    async function enterFromWelcome() {
+      await runProcessingScreen({
+        jp: 'ようこそ • MONOMACHI TECH',
+        title: 'Thank you for continuing! Welcome to MONOMACHI TECH!',
+        endDelay: 3000,
+        maxDurationMs: 5000
+      });
+      goToPage('categories');
+    }
+
+    function selectCategoryAndOpenKiosk(catId) {
+      state.selectedCategory = catId;
+      state.searchQuery = '';
+      goToPage('kiosk');
+    }
+
+    function getItemTempQty(id) {
+      return state.quantities[id] || 1;
+    }
+
+    function changeItemTempQty(id, delta) {
+      const next = Math.max(1, getItemTempQty(id) + delta);
+      state.quantities[id] = next;
+      const inputEl = document.getElementById(`qty-input-${id}`);
+      if (inputEl) inputEl.value = next;
+    }
+
+    function setItemTempQty(id, val) {
+      const parsed = parseInt(val, 10);
+      state.quantities[id] = isNaN(parsed) || parsed < 1 ? 1 : parsed;
+    }
+
+    function addToCart(cat, key) {
+      const id = `${cat}-${key}`;
+      const [name, price] = PRODUCTS[cat][key];
+      const qtyToAdd = getItemTempQty(id);
+      if (state.cart[id]) {
+        state.cart[id].qty += qtyToAdd;
+      } else {
+        state.cart[id] = { cat, key, name, price, qty: qtyToAdd };
+      }
+      state.quantities[id] = 1;
+      showToast(`Added ${qtyToAdd} × ${name}`);
+      render();
+    }
+
+    function updateCartItemQty(id, delta) {
+      if (!state.cart[id]) return;
+      state.cart[id].qty += delta;
+      if (state.cart[id].qty <= 0) delete state.cart[id];
+      render();
+    }
+
+    function removeCartItem(id) {
+      delete state.cart[id];
+      render();
+    }
+
+    function proceedToCounter() {
+      if (getCartCount() === 0) {
+        showToast('Your cart is empty. Please pick at least one item.', 'error');
+        return;
+      }
+      goToPage('counter');
+    }
+
+    async function continueFromCounterToCashier() {
+      if (getCartCount() === 0) {
+        showToast('Your cart is empty. Please pick at least one item.', 'error');
+        return;
+      }
+      await runProcessingScreen({
+        jp: '注文確認中 • CASHIER CHECK',
+        title: 'Processing your items',
+        endDelay: 2500,
+        maxDurationMs: 5000
+      });
+      goToPage('counter');
+    }
+
+    function setCardDiscount(hasCard) {
+      state.hasCardDiscount = hasCard;
+      render();
+    }
+
+    function setQuickCash(amount) {
+      state.cashInput = String(amount);
+      render();
+    }
+
+    function handleCashInput(value) {
+      state.cashInput = value;
+      const previewEl = document.getElementById('live-change-preview');
+      if (!previewEl) return;
+      const { total } = getTotals();
+      const c = parseFloat(String(value).replace(/,/g, ''));
+      if (!isNaN(c) && c >= total) {
+        previewEl.innerHTML = `<span class="text-emerald-700 font-extrabold">Change: ${formatPHP(c - total)}</span>`;
+      } else if (!isNaN(c) && c > 0) {
+        previewEl.innerHTML = `<span class="text-rose-600 font-bold">Short by: ${formatPHP(total - c)}</span>`;
+      } else {
+        previewEl.innerHTML = `<span class="text-purple-500">Enter cash amount to compute change</span>`;
+      }
+    }
+
+    async function completePurchase() {
+      const items = getCartItems();
+      if (items.length === 0) {
+        showToast('Your cart is empty!', 'error');
+        return;
+      }
+      const { subtotal, discount, discountedSubtotal, vat, total } = getTotals();
+      const cash = parseFloat(String(state.cashInput).replace(/,/g, ''));
+      if (isNaN(cash) || cash <= 0) {
+        showToast('Please enter a valid cash amount.', 'error');
+        return;
+      }
+      if (cash < total - 0.005) {
+        showToast(`Not enough cash. You still need ${formatPHP(total - cash)}.`, 'error');
+        return;
+      }
+
+      await runProcessingScreen({
+        jp: 'お支払い処理中 • PAYMENT',
+        title: 'Payment received. Please wait',
+        steps: ['Confirming payment', 'Computing change', 'Printing receipt'],
+        stepDelay: 1400,
+        maxDurationMs: 5000
+      });
+
+      const now = new Date();
+      const pad = (n, len = 2) => String(n).padStart(len, '0');
+      const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const receiptNo = `${now.getFullYear().toString().slice(-2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const approvalNo = String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+      const refNo = String(Math.floor(Math.random() * 1000000000000)).padStart(12, '0');
+
+      const receiptRecord = {
+        number: state.receiptCounter++,
+        items: items.map(i => ({ ...i, amount: i.price * i.qty })),
+        subtotal,
+        discount,
+        discountedSubtotal,
+        vat,
+        total,
+        cash,
+        change: Math.max(0, cash - total),
+        dateStr,
+        timeStr,
+        receiptNo,
+        approvalNo,
+        refNo
+      };
+
+      state.receiptData = receiptRecord;
+      state.receiptHistory.unshift(receiptRecord);
+      persistReceiptHistory();
+      updateHistoryBadge();
+      goToPage('receipt');
+    }
+
+    async function buyAgain(yes) {
+      await runProcessingScreen({
+        jp: 'レシート保存中 • SAVING RECEIPT',
+        title: 'Saving your receipt',
+        steps: ['Saving your receipt'],
+        stepDelay: 2500,
+        maxDurationMs: 5000
+      });
+
+      state.cart = {};
+      state.quantities = {};
+      state.hasCardDiscount = false;
+      state.cashInput = '';
+      if (yes) {
+        state.receiptData = null;
+        goToPage('welcome');
+      } else {
+        goToPage('goodbye');
+      }
+    }
+
+    function cancelKioskOrder() {
+      state.cart = {};
+      state.quantities = {};
+      goToPage('categories');
+    }
+
+    function downloadReceiptTxt() {
+      const r = state.receiptData;
+      if (!r) return;
+      const lines = [
+        '================================================',
+        SHOP_NAME,
+        SHOP_ADDRESS,
+        SHOP_TEL,
+        'CASH RECEIPT',
+        `Date: ${r.dateStr} | Time: ${r.timeStr}`,
+        `Receipt #: ${r.receiptNo}`,
+        '------------------------------------------------',
+        ...r.items.map(i => `${i.qty} x ${i.name} = PHP ${formatNum(i.amount)}`),
+        '------------------------------------------------',
+        `Subtotal: PHP ${formatNum(r.subtotal)}`,
+        ...(r.discount > 0 ? [`Card Disc (10%): -PHP ${formatNum(r.discount)}`, `Net Subtotal: PHP ${formatNum(r.discountedSubtotal)}`] : []),
+        `VAT (12%): PHP ${formatNum(r.vat)}`,
+        `TOTAL: PHP ${formatNum(r.total)}`,
+        `Cash: PHP ${formatNum(r.cash)}`,
+        `Change: PHP ${formatNum(r.change)}`,
+        `Approval Code: ${r.approvalNo}`,
+        `Ref no: ${r.refNo}`,
+        'Thank you for shopping!'
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `receipt_${r.number}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderWelcomePage() {
+      const isCp = state.deviceMode === 'cp';
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+          <div class="w-full ${isCp ? 'max-w-sm' : 'max-w-2xl'} bg-white rounded-3xl border-2 border-purple-200 shadow-2xl overflow-hidden">
+            <div class="h-4 bg-seigaiha"></div>
+            <div class="p-6 sm:p-12 text-center flex flex-col items-center">
+              <div class="mb-6 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl hanko-seal bg-purple-50 flex flex-col items-center justify-center text-purple-800 shadow-md">
+                <span class="font-jp font-black text-xl sm:text-2xl leading-none">物町</span>
+                <span class="text-[9px] font-extrabold uppercase tracking-widest mt-1 text-purple-600">TECH</span>
+              </div>
+              <p class="text-xs sm:text-sm font-extrabold tracking-[0.2em] text-purple-700 uppercase">HELLO MA'AM AND SIR</p>
+              <h1 class="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-purple-950 leading-tight">
+                WELCOME TO<br/>
+                <span class="bg-gradient-to-r from-purple-900 via-purple-700 to-purple-600 bg-clip-text text-transparent">MONOMACHI TECH</span>
+              </h1>
+              <p class="mt-3 inline-block px-4 py-1.5 rounded-full bg-purple-100 text-purple-900 font-bold text-xs sm:text-sm border border-purple-200">
+                computer shop billing system
+              </p>
+              <div class="mt-8 w-full max-w-md grid grid-cols-1 ${isCp ? '' : 'sm:grid-cols-2'} gap-3.5">
+                <button onclick="enterFromWelcome()"
+                  class="flex items-center justify-between px-5 py-4 rounded-2xl bg-gradient-to-r from-purple-800 to-purple-600 hover:from-purple-900 hover:to-purple-700 text-white font-extrabold text-base shadow-lg transition active:scale-95">
+                  <span class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm font-black">[1]</span>
+                    <span>Continue</span>
+                  </span>
+                  <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+                <button onclick="goToPage('goodbye')"
+                  class="flex items-center justify-between px-5 py-4 rounded-2xl bg-white hover:bg-purple-50 text-purple-900 font-extrabold text-base border-2 border-purple-200 transition active:scale-95">
+                  <span class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-sm font-black">[2]</span>
+                    <span>Exit</span>
+                  </span>
+                  <i data-lucide="log-out" class="w-5 h-5 text-purple-500"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCategoriesPage() {
+      const isCp = state.deviceMode === 'cp';
+      const categoryCards = Object.entries(CATEGORY_META).map(([id, meta]) => `
+        <button onclick="selectCategoryAndOpenKiosk('${id}')"
+          class="group text-left bg-white hover:bg-purple-50 rounded-2xl p-4 border-2 border-purple-100 hover:border-purple-500 shadow-sm transition-all flex items-start gap-3.5">
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-purple-100 group-hover:bg-purple-700 text-purple-800 group-hover:text-white flex flex-col items-center justify-center font-black transition-colors">
+            <span class="text-xs leading-none">[${id}]</span>
+            <i data-lucide="${meta.icon}" class="w-4 h-4 mt-1"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] font-jp font-bold text-purple-500">${meta.jp}</span>
+            <h3 class="font-extrabold text-purple-950 text-sm sm:text-base truncate">${meta.name}</h3>
+            <p class="text-xs text-slate-500 truncate mt-0.5">${meta.desc}</p>
+          </div>
+        </button>
+      `).join('');
+
+      return `
+        <div class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+          <div class="bg-seigaiha rounded-3xl p-5 sm:p-7 text-white shadow-lg mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl sm:text-3xl font-black tracking-tight">COMPUTER SHOP BILLING SYSTEM</h1>
+              <p class="text-purple-100 text-xs sm:text-sm mt-1">What type of product are you looking for?</p>
+            </div>
+            <div class="bg-white/15 rounded-2xl px-4 py-3 border border-white/25">
+              <p class="text-[11px] uppercase tracking-wider text-purple-200 font-bold">Current Order</p>
+              <p class="text-lg font-black">${getCartCount()} item(s) • ${formatPHP(getCartSubtotal())}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 ${isCp ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-3 sm:gap-4">
+            ${categoryCards}
+          </div>
+
+          <div class="mt-6 pt-6 border-t-2 border-purple-200 grid grid-cols-1 ${isCp ? '' : 'sm:grid-cols-2'} gap-3.5">
+            <button onclick="selectCategoryAndOpenKiosk('all')"
+              class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-white hover:bg-purple-100/70 text-purple-950 border-2 border-purple-300 font-black text-sm sm:text-base">
+              <span class="flex items-center gap-3"><span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800">[=]</span><span>All of the Items</span></span>
+              <i data-lucide="arrow-right" class="w-5 h-5 text-purple-700"></i>
+            </button>
+            <button onclick="proceedToCounter()"
+              class="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-800 to-purple-600 text-white font-black text-sm sm:text-base shadow-lg">
+              <span class="flex items-center gap-3"><span class="px-2.5 py-1 rounded-lg bg-white/20">[-]</span><span>Done shopping — go to the counter</span></span>
+              <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKioskPage() {
+      const isCp = state.deviceMode === 'cp';
+      const cartItems = getCartItems();
+      const count = getCartCount();
+      const { vat, total } = getTotals();
+
+      let displayItems = [];
+      let currentTitle = "ALL OF THE ITEMS";
+      let currentJp = "全商品一覧";
+
+      if (state.selectedCategory === 'all') {
+        Object.keys(PRODUCTS).forEach(cat => {
+          Object.entries(PRODUCTS[cat]).forEach(([key, [name, price]]) => {
+            displayItems.push({ cat, key, name, price });
+          });
+        });
+      } else {
+        const cat = state.selectedCategory;
+        currentTitle = CATEGORY_META[cat].name.toUpperCase();
+        currentJp = CATEGORY_META[cat].jp;
+        Object.entries(PRODUCTS[cat]).forEach(([key, [name, price]]) => {
+          displayItems.push({ cat, key, name, price });
+        });
+      }
+
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.toLowerCase();
+        displayItems = displayItems.filter(i => i.name.toLowerCase().includes(q));
+      }
+
+      const sidebarItems = [
+        { id: 'all', label: 'ALL ITEMS', badge: '=', icon: 'layout-grid' },
+        ...Object.entries(CATEGORY_META).map(([id, meta]) => ({ id, label: meta.name.toUpperCase(), badge: id, icon: meta.icon }))
+      ];
+
+      const sidebarHtml = sidebarItems.map(item => {
+        const active = state.selectedCategory === item.id;
+        return `
+          <button onclick="selectCategoryAndOpenKiosk('${item.id}')"
+            class="w-full shrink-0 flex flex-col items-center justify-center text-center ${isCp ? 'py-2 px-1' : 'py-2.5 px-2'} rounded-xl border ${active ? 'bg-white border-purple-700 shadow-md ring-2 ring-purple-400/50' : 'bg-white/75 border-purple-200'}">
+            <div class="relative ${isCp ? 'w-8 h-8' : 'w-10 h-10'} rounded-xl ${active ? 'bg-purple-800 text-white' : 'bg-purple-100 text-purple-800'} flex items-center justify-center mb-1">
+              <i data-lucide="${item.icon}" class="${isCp ? 'w-4 h-4' : 'w-5 h-5'}"></i>
+              <span class="absolute -top-1 -left-1 px-1 rounded bg-purple-950 text-white text-[8px] font-black">${item.badge}</span>
+            </div>
+            <span class="${isCp ? 'text-[8.5px]' : 'text-[10px]'} font-black text-purple-950 line-clamp-2 w-full">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const productsHtml = displayItems.map(item => {
+        const id = `${item.cat}-${item.key}`;
+        const tempQty = getItemTempQty(id);
+        const visualHtml = getProductVisual(item.cat, item.key, item.name, isCp);
+        return `
+          <div class="bg-white rounded-2xl border border-purple-200 ${isCp ? 'p-1.5' : 'p-2.5'} flex flex-col justify-between text-center">
+            <div class="flex items-center justify-between text-[9px] font-black text-purple-950">
+              <span>#${item.key}</span>
+              <span>₱${item.price.toLocaleString()}</span>
+            </div>
+            <div class="my-1.5 flex justify-center">
+              ${visualHtml}
+            </div>
+            <h3 class="font-extrabold uppercase text-purple-950 ${isCp ? 'text-[9px] min-h-[2rem]' : 'text-[11px] min-h-[2.2rem]'} line-clamp-2">${item.name}</h3>
+            <div class="mt-1.5 space-y-1">
+              <div class="flex items-center justify-between bg-purple-50 rounded-lg p-0.5 border border-purple-200">
+                <button onclick="changeItemTempQty('${id}', -1)" class="w-5 h-5 rounded bg-white text-purple-950 font-black text-xs">−</button>
+                <input id="qty-input-${id}" type="number" min="1" value="${tempQty}" onchange="setItemTempQty('${id}', this.value)" class="w-6 text-center bg-transparent font-black text-xs" />
+                <button onclick="changeItemTempQty('${id}', 1)" class="w-5 h-5 rounded bg-white text-purple-950 font-black text-xs">+</button>
+              </div>
+              <button onclick="addToCart('${item.cat}', '${item.key}')" class="w-full py-1 rounded-lg bg-purple-800 hover:bg-purple-900 text-white font-black text-[10px] uppercase">+ Add</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const miniOrderHtml = cartItems.length === 0
+        ? `<div class="py-2 text-center text-[11px] text-purple-500">Tap "+ Add" to build your order</div>`
+        : cartItems.map(item => `
+            <div class="flex items-center justify-between py-1 border-b border-dashed border-purple-200 last:border-b-0 text-[11px]">
+              <span class="font-extrabold text-purple-950 truncate">${item.qty} X ${item.name}</span>
+              <span class="font-black text-purple-900">₱${(item.price * item.qty).toLocaleString()}</span>
+            </div>
+          `).join('');
+
+      return `
+        <div class="flex-1 flex flex-col max-w-6xl w-full mx-auto bg-white shadow-xl border-x border-purple-200 overflow-hidden">
+          <div class="bg-seigaiha text-white px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+            <span class="font-jp text-xs sm:text-sm font-black">物町テック • ${currentJp}</span>
+            <input type="text" value="${state.searchQuery}" oninput="state.searchQuery = this.value; render();" placeholder="Search..."
+              class="px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white placeholder-purple-200 text-[11px] w-36 sm:w-56 focus:outline-none" />
+          </div>
+
+          <div class="px-3 sm:px-6 py-2.5 border-b border-purple-200 flex items-center gap-3">
+            <div onclick="goToPage('categories')" class="cursor-pointer w-11 h-11 rounded-xl hanko-seal bg-purple-50 text-purple-900 flex items-center justify-center font-jp font-black">物町</div>
+            <h1 class="${isCp ? 'text-base' : 'text-xl sm:text-2xl'} font-black uppercase text-purple-950 truncate flex-1">${currentTitle}</h1>
+            <button onclick="goToPage('categories')" class="px-2.5 py-1.5 rounded-xl bg-purple-100 text-purple-900 font-extrabold text-xs">[+] Menu</button>
+          </div>
+
+          <div class="flex-1 flex flex-row overflow-hidden bg-asanoha">
+            <aside class="${isCp ? 'w-[74px] p-1.5 gap-1.5 max-h-[430px]' : 'w-32 p-2.5 gap-2 max-h-[520px]'} shrink-0 bg-purple-100/85 border-r border-purple-200 flex flex-col overflow-y-auto">
+              ${sidebarHtml}
+            </aside>
+            <section class="flex-1 ${isCp ? 'p-2 max-h-[430px]' : 'p-4 max-h-[520px]'} overflow-y-auto">
+              <div class="grid ${isCp ? 'grid-cols-3 gap-1.5' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3'}">
+                ${productsHtml}
+              </div>
+            </section>
+          </div>
+
+          <div class="bg-white border-t-2 border-purple-300">
+            <div class="bg-purple-950 text-white px-4 py-1.5 flex items-center justify-between text-[11px] font-extrabold">
+              <span>MY ORDER — MONOMACHI TECH</span>
+              <span>VAT ₱${formatNum(vat)} • TOTAL ₱${formatNum(total)}</span>
+            </div>
+            <div class="px-4 py-1.5 max-h-20 overflow-y-auto bg-purple-50/60">${miniOrderHtml}</div>
+            <div class="px-4 py-2.5 grid grid-cols-2 gap-3">
+              <button onclick="cancelKioskOrder()" class="py-2.5 rounded-xl bg-rose-800 text-white font-black text-xs">CANCEL ORDER</button>
+              <button onclick="continueFromCounterToCashier()" class="py-2.5 rounded-xl bg-purple-800 text-white font-black text-xs">DONE (${count})</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCounterPage() {
+      const items = getCartItems();
+      const { subtotal, discount, discountedSubtotal, vat, total } = getTotals();
+
+      return `
+        <div class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-black text-purple-950">ORDER MONITOR & CHECKOUT</h1>
+            <button onclick="goToPage('kiosk')" class="px-3.5 py-2 rounded-xl bg-purple-100 text-purple-900 font-bold text-xs">[+] Back</button>
+          </div>
+
+          <div class="bg-white rounded-3xl border-2 border-purple-200 p-5 space-y-2.5 shadow-md">
+            ${items.map(item => `
+              <div class="flex items-center justify-between py-2 border-b border-purple-100 last:border-b-0 text-sm">
+                <span class="font-bold text-purple-950">${item.qty} × ${item.name}</span>
+                <span class="font-black text-purple-950">${formatPHP(item.price * item.qty)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-white rounded-3xl border-2 border-purple-200 p-5 space-y-4 shadow-md">
+            <p class="font-black text-sm text-purple-950">Do you have a Monomachi Card for a 10% discount?</p>
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="setCardDiscount(true)" class="py-3 rounded-2xl font-extrabold text-xs border-2 ${state.hasCardDiscount ? 'bg-purple-800 text-white border-purple-900' : 'bg-purple-50 text-purple-900 border-purple-200'}">[1] Yes (10% Off)</button>
+              <button onclick="setCardDiscount(false)" class="py-3 rounded-2xl font-extrabold text-xs border-2 ${!state.hasCardDiscount ? 'bg-purple-800 text-white border-purple-900' : 'bg-purple-50 text-purple-900 border-purple-200'}">[2] No Card</button>
+            </div>
+
+            <div class="pt-2 border-t border-purple-100 text-sm space-y-1.5">
+              <div class="flex justify-between"><span>Subtotal</span><span>${formatPHP(subtotal)}</span></div>
+              ${state.hasCardDiscount ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Card Discount (10%)</span><span>-${formatPHP(discount)}</span></div><div class="flex justify-between"><span>Net Subtotal</span><span>${formatPHP(discountedSubtotal)}</span></div>` : ''}
+              <div class="flex justify-between"><span>VAT (12%)</span><span>${formatPHP(vat)}</span></div>
+              <div class="flex justify-between font-black text-lg text-purple-950 pt-1"><span>TOTAL TO PAY</span><span>${formatPHP(total)}</span></div>
+            </div>
+
+            <input type="number" step="0.01" min="0" value="${state.cashInput}" oninput="handleCashInput(this.value)" placeholder="Enter cash amount (PHP)"
+              class="w-full px-4 py-3 rounded-2xl bg-purple-50 border-2 border-purple-200 font-black text-base text-purple-950 focus:outline-none" />
+
+            <div class="flex flex-wrap gap-2">
+              ${[Math.ceil(total), Math.ceil(total / 100) * 100, Math.ceil(total / 500) * 500, Math.ceil(total / 1000) * 1000]
+                .filter((v, i, a) => a.indexOf(v) === i)
+                .map(amt => `<button onclick="setQuickCash(${amt})" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 font-bold text-xs">₱${amt.toLocaleString()}</button>`).join('')}
+            </div>
+
+            <div id="live-change-preview" class="text-xs"></div>
+
+            <button onclick="completePurchase()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-800 to-purple-600 text-white font-black text-sm shadow-lg">
+              Proceed to Buy & Show Receipt
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReceiptPage() {
+      const r = state.receiptData;
+      if (!r) return renderWelcomePage();
+
+      return `
+        <div class="flex-1 max-w-xl w-full mx-auto px-4 py-8 flex flex-col items-center">
+          <div class="w-full max-w-md bg-white rounded-3xl border-2 border-purple-200 p-6 font-mono text-xs space-y-3 shadow-2xl">
+            <div class="text-center font-sans border-b-2 border-dashed border-purple-200 pb-3">
+              <h2 class="font-black text-lg text-purple-950">${SHOP_NAME}</h2>
+              <p class="text-[11px] text-slate-500">${SHOP_ADDRESS} • ${SHOP_TEL}</p>
+              <div class="mt-2 py-1 bg-purple-100 text-purple-950 font-black rounded">CASH RECEIPT #${r.number}</div>
+            </div>
+            <div class="text-[11px] space-y-1 border-b border-dashed border-purple-200 pb-2">
+              <div class="flex justify-between"><span>Date:</span><span>${r.dateStr}</span></div>
+              <div class="flex justify-between"><span>Time:</span><span>${r.timeStr}</span></div>
+              <div class="flex justify-between"><span>Receipt #:</span><span>${r.receiptNo}</span></div>
+            </div>
+            <div class="space-y-1.5 border-b border-dashed border-purple-200 pb-2">
+              ${r.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name}</span><span>₱${formatNum(i.amount)}</span></div>`).join('')}
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Subtotal</span><span>₱${formatNum(r.subtotal)}</span></div>
+              ${r.discount > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Card Disc (10%)</span><span>-₱${formatNum(r.discount)}</span></div><div class="flex justify-between"><span>Net Subtotal</span><span>₱${formatNum(r.discountedSubtotal)}</span></div>` : ''}
+              <div class="flex justify-between"><span>VAT (12%)</span><span>₱${formatNum(r.vat)}</span></div>
+              <div class="flex justify-between font-black text-sm text-purple-950 pt-1"><span>TOTAL</span><span>₱${formatNum(r.total)}</span></div>
+              <div class="flex justify-between"><span>Cash</span><span>₱${formatNum(r.cash)}</span></div>
+              <div class="flex justify-between font-bold text-purple-800"><span>Change</span><span>₱${formatNum(r.change)}</span></div>
+            </div>
+            <div class="pt-2 border-t border-dashed border-purple-200 text-[11px] text-slate-600 space-y-1">
+              <div class="flex justify-between"><span>Approval Code:</span><span>${r.approvalNo}</span></div>
+              <div class="flex justify-between"><span>Ref no:</span><span>${r.refNo}</span></div>
+            </div>
+            <p class="pt-2 text-center font-sans font-bold text-purple-900">Thank you for shopping!</p>
+          </div>
+
+          <button onclick="downloadReceiptTxt()" class="mt-4 px-5 py-2.5 rounded-2xl bg-white border-2 border-purple-200 text-purple-900 font-extrabold text-xs shadow-xs">
+            Download receipt_${r.number}.txt
+          </button>
+
+          <div class="mt-6 w-full max-w-md bg-white rounded-3xl border-2 border-purple-200 p-6 text-center shadow-lg">
+            <h3 class="text-lg font-black text-purple-950">Would you like to buy again?</h3>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <button onclick="buyAgain(true)" class="py-3.5 rounded-2xl bg-gradient-to-r from-purple-800 to-purple-600 text-white font-extrabold text-sm">[1] Yes</button>
+              <button onclick="buyAgain(false)" class="py-3.5 rounded-2xl bg-purple-100 text-purple-950 font-extrabold text-sm">[2] No thanks</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGoodbyePage() {
+      return `
+        <div class="flex-1 flex items-center justify-center px-4 py-12">
+          <div class="max-w-md w-full bg-white rounded-3xl border-2 border-purple-200 p-8 text-center shadow-2xl">
+            <div class="mx-auto mb-4 w-16 h-16 rounded-2xl hanko-seal bg-purple-50 text-purple-800 flex items-center justify-center font-jp font-black text-xl">感謝</div>
+            <h1 class="text-2xl font-black text-purple-950">Thank you for visiting MONOMACHI TECH. GOODBYE!</h1>
+            <button onclick="goToPage('welcome')" class="mt-6 w-full py-3.5 rounded-2xl bg-purple-800 text-white font-extrabold text-sm">Start New Order</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById('app-container');
+      switch (state.page) {
+        case 'welcome': container.innerHTML = renderWelcomePage(); break;
+        case 'categories': container.innerHTML = renderCategoriesPage(); break;
+        case 'kiosk': container.innerHTML = renderKioskPage(); break;
+        case 'counter': container.innerHTML = renderCounterPage(); break;
+        case 'receipt': container.innerHTML = renderReceiptPage(); break;
+        case 'goodbye': container.innerHTML = renderGoodbyePage(); break;
+        default: container.innerHTML = renderWelcomePage();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#4F1271"/><text x="50%" y="56%" font-family="serif" font-weight="900" font-size="72" fill="#FFFFFF" text-anchor="middle" dominant-baseline="middle">物町</text></svg>`);
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + iconSvg;
+
+      try {
+        const manifestBlob = new Blob([JSON.stringify({
+          name: "MONOMACHI TECH - Computer Shop Billing System",
+          short_name: "Monomachi Tech",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#C8C6D7",
+          theme_color: "#4F1271",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+        })], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator) {
+        try {
+          const swBlob = new Blob([`
+            const CACHE = 'monomachi-tech-v4';
+            self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.add('./').catch(() => {}))); });
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+                if (res && res.ok) { const clone = res.clone(); caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {}); }
+                return res;
+              }).catch(() => r)));
+            });
+          `], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (e) {}
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const box = document.getElementById('native-install-box');
+        if (box) box.classList.remove('hidden');
+      });
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) {
+        downloadStandaloneApp();
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') closeInstallModal();
+      deferredInstallPrompt = null;
+    }
+
+    function downloadStandaloneApp() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Monomachi-Tech-App.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Downloaded Monomachi-Tech-App.html');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadReceiptHistory();
+      updateHistoryBadge();
+      setupPWA();
+      setDeviceMode(state.deviceMode);
+      render();
+    });
+  </script>
+</body>
+</html>
